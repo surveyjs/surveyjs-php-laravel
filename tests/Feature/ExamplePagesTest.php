@@ -44,7 +44,7 @@ class ExamplePagesTest extends TestCase
         preg_match_all('~<a [^>]*href="#([^"]+)"~', $html, $links);
 
         $this->assertSame(
-            ['run-forms', 'analyze-results-with-dashboard', 'edit-forms-in-survey-creator', 'run-server-side-workflows'],
+            ['run-forms', 'work-with-records', 'analyze-results-with-dashboard', 'edit-forms-in-survey-creator', 'run-server-side-workflows'],
             $links[1],
         );
         foreach ($links[1] as $id) {
@@ -234,6 +234,9 @@ class ExamplePagesTest extends TestCase
             'choices-from-web' => ['choices-from-web', ['start-over']],
             'async-functions' => ['async-functions', ['start-over']],
             'relational-storage' => ['relational-storage', ['start-over']],
+            'records-load' => ['records-load', ['retry-load']],
+            'records-query' => ['records-query', ['retry-load']],
+            'records-edit' => ['records-edit', ['retry-load', 'fail-next-write', 'start-over']],
             'validate-response' => ['validate-response', ['start-over']],
             'extract-from-paper' => ['extract-from-paper', ['sample-scan', 'own-scan', 'start-over']],
             'creator-load-save' => ['creator-load-save', ['demo-user']],
@@ -254,10 +257,10 @@ class ExamplePagesTest extends TestCase
 
     /** Every Form Library example has Start over except fill-together. */
     private const START_OVER = ['save-response', 'load-definition-variables-data', 'resume-progress', 'store-files', 'choices-from-web',
-        'async-functions', 'relational-storage', 'validate-response', 'extract-from-paper'];
+        'async-functions', 'relational-storage', 'records-edit', 'validate-response', 'extract-from-paper'];
 
     #[DataProvider('steps')]
-    public function test_start_over_is_on_every_form_library_page_except_fill_together(string $slug): void
+    public function test_start_over_is_on_every_form_library_page_that_changes_data(string $slug): void
     {
         $client = (string) file_get_contents(base_path(Demo::step($slug)['files']['client']));
         $html = $this->withoutVite()->get("/examples/{$slug}")->assertOk()->getContent();

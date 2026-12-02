@@ -51,9 +51,11 @@ final class Sandbox
         }
 
         $database = self::databasePath($id);
-        if (! is_file($database)) {
+        $seed = config('surveyjs.demo.seed_database');
+        // A copy made before a deploy that added a migration (a new table) is replaced: its visitor starts over
+        if (! is_file($database) || self::migrationCount($database) !== (self::$seedMigrations ??= self::migrationCount($seed))) {
             File::ensureDirectoryExists(dirname($database));
-            copy(config('surveyjs.demo.seed_database'), $database);
+            copy($seed, $database);
         }
         touch($database);   // last used: demo:prune removes sandboxes unused for 24 hours
 
@@ -64,6 +66,18 @@ final class Sandbox
 
         config(['filesystems.disks.uploads.root' => self::uploadsPath($id)]);
         Storage::forgetDisk('uploads');
+    }
+
+    private static ?int $seedMigrations = null;
+
+    /** How many migrations a database has run: a sandbox with fewer than the seed is from before a deploy. */
+    private static function migrationCount(string $database): int
+    {
+        try {
+            return (int) (new \PDO('sqlite:'.$database))->query('SELECT COUNT(*) FROM migrations')->fetchColumn();
+        } catch (\PDOException) {
+            return -1;
+        }
     }
 
     /** Remove sandboxes (and relay snapshots) unused for the configured number of hours. */

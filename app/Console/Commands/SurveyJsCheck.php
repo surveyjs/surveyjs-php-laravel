@@ -15,20 +15,22 @@ use Illuminate\Support\Facades\File;
 class SurveyJsCheck extends Command
 {
     protected $signature = 'surveyjs:check
-        {--complete : Also require all 18 steps of the page in the manifest}
+        {--complete : Also require all 21 steps of the page in the manifest}
         {--write-sums : Rewrite shared/SHA256SUMS (only in the source repository, whose shared/UPSTREAM starts with source:)}';
 
     protected $description = 'Check the manifest, the snippet regions, shared/ and the SurveyJS versions';
 
     private const STEPS = ['save-response', 'load-definition-variables-data', 'resume-progress', 'store-files', 'choices-from-web', 'async-functions',
-        'relational-storage', 'fill-together', 'dashboard', 'creator-load-save', 'creator-uploads', 'ai-translation', 'variable-presets', 'edit-together',
+        'relational-storage', 'fill-together', 'records-load', 'records-query', 'records-edit', 'dashboard', 'creator-load-save', 'creator-uploads', 'ai-translation', 'variable-presets', 'edit-together',
         'validate-response', 'lint-definition', 'server-pdf', 'extract-from-paper'];
 
-    private const REGION_SOURCES = ['routes', 'app/Relay', 'shared/client'];
+    private const REGION_SOURCES = ['routes', 'app/Relay', 'app/Integration', 'shared/client'];
 
     private const MAX_REGION_LINES = 24;
 
     private const MAX_RELAY_REGION_LINES = 60;   // the relay region holds onConnect, onMessage and onClose
+
+    private const MAX_FILTER_REGION_LINES = 59;   // the filter tree translator, every operator in one place
 
     /** Laravel plumbing that the displayed server regions call through App\Integration instead of showing. */
     private const PLUMBING = ['JSON_PRESERVE_ZERO_FRACTION', 'insertGetId', 'toIso8601ZuluString', 'ConnectionException'];
@@ -157,7 +159,11 @@ class SurveyJsCheck extends Command
                 foreach (Demo::regionsIn($path) as $id => $region) {
                     $found[$id][] = $path;
                     $lines = $region['end'] - $region['start'] + 1;
-                    $max = str_starts_with($path, 'app/Relay/') ? self::MAX_RELAY_REGION_LINES : self::MAX_REGION_LINES;
+                    $max = match (true) {
+                        str_starts_with($path, 'app/Relay/') => self::MAX_RELAY_REGION_LINES,
+                        $path === 'app/Integration/FilterTree.php' => self::MAX_FILTER_REGION_LINES,
+                        default => self::MAX_REGION_LINES,
+                    };
                     if ($lines > $max) {
                         $this->errors[] = "Region sjs:{$id} in {$path} has {$lines} lines (at most {$max})";
                     }

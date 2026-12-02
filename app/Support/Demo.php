@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Http\Middleware\DemoUser;
+use App\Integration\Orders;
 use App\Relay\RoomKey;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -203,6 +204,8 @@ final class Demo
                 'shipping_rates' => DB::table('shipping_rates')->orderBy('postcode_prefix')->get(),
             ],
             'relational-storage' => self::claims($id),
+            'records-load', 'records-query' => ['orders' => DB::table('orders')->count().' rows'],
+            'records-edit' => self::changedOrders(),
             'fill-together' => [
                 'relay room' => self::relaySnapshot($request, 'fill'),
                 'responses' => self::responses('job-sheet', $id, 3),
@@ -287,6 +290,23 @@ final class Demo
                 'created_at' => $row->created_at,
                 'data' => json_decode($row->data),
             ])->all(),
+        ];
+    }
+
+    /** records-edit: the orders that differ from shared/seed/orders.json, which Start over puts back. */
+    private static function changedOrders(): array
+    {
+        $seed = collect(json_decode((string) file_get_contents(base_path('shared/seed/orders.json')), true, flags: JSON_THROW_ON_ERROR))->keyBy('id');
+        $rows = DB::table('orders')->orderBy('id')->get()->map(Orders::record(...))->keyBy('id');
+        $changed = $rows->intersectByKeys($seed)
+            ->map(fn (array $row, int $id) => ['changed' => array_keys(array_diff_assoc($row, $seed[$id]))] + $row)
+            ->filter(fn (array $row) => $row['changed'] !== []);
+
+        return [
+            'orders' => $rows->count().' rows',
+            'added' => $rows->diffKeys($seed)->values(),
+            'changed' => $changed->values(),
+            'removed' => $seed->diffKeys($rows)->keys(),
         ];
     }
 
