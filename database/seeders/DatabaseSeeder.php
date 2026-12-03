@@ -20,6 +20,11 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
+        // Work with Records came later: a database seeded before it gets its orders too
+        if (! DB::table('orders')->exists()) {
+            $this->call(OrdersSeeder::class);
+        }
+
         if (DB::table('forms')->exists()) {
             $this->command?->info('Already seeded: run `php artisan migrate:fresh --seed` to start over.');
 

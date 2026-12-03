@@ -5,7 +5,7 @@
   "repo": "surveyjs/surveyjs-php-laravel",
   "branch": "master",
   "live": "https://surveyjs-php.demos.surveyjs.io",
-  "surveyjsVersion": "3.2.7",
+  "surveyjsVersion": "3.3.0",
   "serverSideWorkflows": "service",
   "surveyjsService": "surveyjs/surveyjs-server@db1ac24b5f984511bbac463c890b6b0a3ebd2dc9",
   "steps": [
@@ -213,6 +213,83 @@
         "fill-together.complete"
       ],
       "see": "https://github.com/surveyjs/collaborative-form-filling"
+    },
+    {
+      "slug": "records-load",
+      "section": "Work with Records",
+      "anchor": "load-records",
+      "title": "Load Records",
+      "status": "done",
+      "page": "/examples/records-load",
+      "need": "You need to show records from your database in a form.",
+      "licence": "MIT",
+      "endpoints": [
+        "GET /api/orders"
+      ],
+      "files": {
+        "definition": "shared/definitions/records-load.json",
+        "client": "shared/client/records-load.js",
+        "server": "routes/examples/records-load.php",
+        "page": "resources/views/examples/records-load.blade.php"
+      },
+      "regions": [
+        "records-load.client",
+        "records-load.server"
+      ]
+    },
+    {
+      "slug": "records-query",
+      "section": "Work with Records",
+      "anchor": "page-sort-and-filter-on-the-server",
+      "title": "Page, Sort, and Filter on the Server",
+      "status": "done",
+      "page": "/examples/records-query",
+      "need": "There are too many records to load at once.",
+      "licence": "MIT",
+      "endpoints": [
+        "POST /api/orders/query",
+        "POST /api/orders/count"
+      ],
+      "files": {
+        "definition": "shared/definitions/records-query.json",
+        "client": "shared/client/records-query.js",
+        "server": "routes/examples/records-query.php",
+        "page": "resources/views/examples/records-query.blade.php",
+        "server_filter": "app/Integration/FilterTree.php"
+      },
+      "regions": [
+        "records-query.client",
+        "records-query.server",
+        "records-query.filter"
+      ]
+    },
+    {
+      "slug": "records-edit",
+      "section": "Work with Records",
+      "anchor": "add-edit-and-delete-records",
+      "title": "Add, Edit, and Delete Records",
+      "status": "done",
+      "page": "/examples/records-edit",
+      "need": "Users need to change records in your database from a form.",
+      "licence": "MIT",
+      "endpoints": [
+        "GET /api/orders",
+        "POST /api/orders",
+        "PATCH /api/orders/{id}",
+        "DELETE /api/orders/{id}"
+      ],
+      "files": {
+        "definition": "shared/definitions/records-edit.json",
+        "client": "shared/client/records-edit.js",
+        "server": "routes/examples/records-edit.php",
+        "page": "resources/views/examples/records-edit.blade.php",
+        "server_read": "routes/examples/records-load.php"
+      },
+      "regions": [
+        "records-edit.client",
+        "records-load.server",
+        "records-edit.server"
+      ]
     },
     {
       "slug": "dashboard",

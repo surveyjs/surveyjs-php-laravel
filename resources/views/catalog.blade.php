@@ -3,6 +3,7 @@
 @php
     $sections = [
         'Run Forms' => 'SurveyJS Form Library displays forms in the browser. Start with a PHP endpoint that saves submitted answers, then add the workflows your application needs.',
+        'Work with Records' => 'A dynamic matrix or a dynamic panel in SurveyJS Form Library can show, page, sort, filter and edit records from your database. Your PHP backend reads the records, and can run the queries and save the changes.',
         'Analyze Results with Dashboard' => 'SurveyJS Dashboard lets users analyze responses with interactive charts in the browser. Your PHP backend supplies the saved responses.',
         'Edit Forms in Survey Creator' => 'Survey Creator lets users build and edit forms in the browser. Your PHP backend loads and saves form JSON schemas and checks that users have permission to make changes.',
         'Run Server-Side Workflows' => 'Use a Node.js service alongside your PHP application to run SurveyJS workflows: validate responses, check form schemas, generate PDFs, and extract answers from documents.',
@@ -10,6 +11,7 @@
     // Hero cards, by the section they link to: the label and the icon.
     $heroLinks = [
         'Run Forms' => ['Run Forms', 'preview'],
+        'Work with Records' => ['Work with Records', 'table'],
         'Analyze Results with Dashboard' => ['Analyze Results with Dashboard', 'graph'],
         'Edit Forms in Survey Creator' => ['Edit Forms in Survey Creator', 'embed-creator'],
         'Run Server-Side Workflows' => ['Run Server-Side Workflows', 'server'],
@@ -53,8 +55,8 @@
         </p>
     </div>
 
-    {{-- Phones: one column, tablets: two, desktops: one row --}}
-    <nav class="{{ $column }} mt-2.5 grid gap-3 md:mt-0 md:grid-cols-2 xl:grid-cols-4" aria-label="Sections">
+    {{-- Phones: one column, tablets: three, desktops: one row --}}
+    <nav class="{{ $column }} mt-2.5 grid gap-3 md:mt-0 md:grid-cols-3 xl:grid-cols-5" aria-label="Sections">
         @foreach ($heroLinks as $title => [$label, $icon])
             @continue(! $steps->has($title))
             <a class="flex flex-col items-start gap-6 rounded-3xl border border-sjs-line bg-white p-6 text-sjs-para-md text-sjs-fg no-underline hover:bg-sjs-back-gray" href="#{{ str($title)->slug() }}">

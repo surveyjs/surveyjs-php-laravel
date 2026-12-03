@@ -2,7 +2,7 @@
 // shared/client/host.js or shared/ui/page-tabs.js. Chromium only.
 //
 //   shared/browser-tests/   the specs every platform runs (HTTP, the page DOM and the shared seed only)
-//   tests/browser/          specs only this app can run (none at the moment)
+//   tests/browser/          specs only this app can run (Work with Records, for now)
 //
 //   npm run test:browser                              migrates and seeds database/browser-tests.sqlite, then
 //                                                     composer start on APP_PORT (default 8000)

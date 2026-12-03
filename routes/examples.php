@@ -17,6 +17,11 @@ require __DIR__.'/examples/choices-from-web.php';                 // GET /api/of
 require __DIR__.'/examples/async-functions.php';                  // GET /api/customers/exists, GET /api/shipping
 require __DIR__.'/examples/relational-storage.php';               // POST /api/claims
 
+// Work with Records (records-edit reads with records-load's GET /api/orders)
+require __DIR__.'/examples/records-load.php';                     // GET /api/orders
+require __DIR__.'/examples/records-query.php';                    // POST /api/orders/query, POST /api/orders/count
+require __DIR__.'/examples/records-edit.php';                     // POST /api/orders, PATCH|DELETE /api/orders/{id}
+
 // Analyze Results with Dashboard
 require __DIR__.'/examples/dashboard.php';                        // 2:  GET /api/responses
 

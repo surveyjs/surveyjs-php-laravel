@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\DemoCacheHeader;
+use App\Http\Middleware\DemoFailWrite;
 use App\Http\Middleware\DemoSandbox;
 use App\Http\Middleware\DemoUser;
 use Illuminate\Foundation\Application;
@@ -30,7 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Demo only: the page sets these cookies directly in the browser
         $middleware->encryptCookies(except: ['demo_user', 'demo_sid']);
         $middleware->web(append: [DemoSandbox::class, DemoUser::class]);
-        $middleware->api(append: [DemoSandbox::class, DemoUser::class, DemoCacheHeader::class]);
+        $middleware->api(append: [DemoSandbox::class, DemoUser::class, DemoCacheHeader::class, DemoFailWrite::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

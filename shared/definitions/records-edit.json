@@ -1,0 +1,49 @@
+{
+  "showNavigationButtons": false,
+  "showQuestionNumbers": "off",
+  "elements": [
+    {
+      "type": "filter",
+      "name": "orders-filter",
+      "title": "Find orders",
+      "targetQuestion": "orders",
+      "showSearchBar": true,
+      "searchFields": ["customer", "product"],
+      "searchPlaceholder": "Search customers and products"
+    },
+    {
+      "type": "matrixdynamic",
+      "name": "orders",
+      "titleLocation": "hidden",
+      "pageSize": 10,
+      "allowSort": true,
+      "columns": [
+        { "name": "id", "title": "Order", "cellType": "text", "inputType": "number", "readOnly": true },
+        { "name": "customer", "title": "Customer", "cellType": "text" },
+        {
+          "name": "country",
+          "title": "Country",
+          "cellType": "dropdown",
+          "choices": ["France", "Germany", "Italy", "Poland", "Spain", "Sweden", "United Kingdom"]
+        },
+        { "name": "product", "title": "Product", "cellType": "text" },
+        { "name": "quantity", "title": "Quantity", "cellType": "text", "inputType": "number" },
+        { "name": "amount", "title": "Amount", "cellType": "text", "inputType": "number" },
+        { "name": "ordered_on", "title": "Ordered on", "cellType": "text", "inputType": "date" },
+        {
+          "name": "status",
+          "title": "Status",
+          "cellType": "dropdown",
+          "choices": [
+            { "value": "new", "text": "New" },
+            { "value": "processing", "text": "Processing" },
+            { "value": "shipped", "text": "Shipped" },
+            { "value": "delivered", "text": "Delivered" },
+            { "value": "cancelled", "text": "Cancelled" }
+          ]
+        },
+        { "name": "priority", "title": "Priority", "cellType": "boolean" }
+      ]
+    }
+  ]
+}

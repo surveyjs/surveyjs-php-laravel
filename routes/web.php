@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Middleware\DemoUser;
 use App\Support\Demo;
+use Database\Seeders\OrdersSeeder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -49,3 +50,11 @@ Route::get('/demo/stored/{slug}', function (Request $request, string $slug) {
 
     return response()->json($stored, 200, [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION);
 })->where('slug', '[a-z0-9-]+');
+
+// records-edit's Start over: the seeded orders again (in demo mode, in the visitor's sandbox). The page's fetch
+// sends no CSRF token: the web group accepts it as a same-origin request (Sec-Fetch-Site)
+Route::post('/demo/orders/reset', function () {
+    (new OrdersSeeder)->run();
+
+    return response()->noContent();
+});
