@@ -7,7 +7,7 @@ namespace App\Integration;
 use Illuminate\Http\Request;
 
 /**
- * The body of a paging data source's read, checked: { skip, take, filter, sort }, as the client sends
+ * The validated read request for server-side pagination includes { skip, take, filter, sort }. The client sends
  * IDynamicDataReadRequest with filter = toFilterTree(request.filter). Anything else answers 400 { error }.
  * The checks are plumbing; routes/examples/records-query.php shows what the endpoint does with the result.
  */

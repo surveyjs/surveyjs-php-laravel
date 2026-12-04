@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 // #region sjs:records-load.server
-// GET /api/orders — every order, in key order. The list pages, sorts and filters them in the browser
+// Return the full dataset for client-side filtering, sorting, and pagination
 Route::get('/api/orders', function () {
-    return DB::table('orders')->orderBy('id')->get()->map(Orders::record(...));   // priority: 0/1 → false/true
+    return DB::table('orders')->orderBy('id')->get()->map(Orders::record(...));
 });
 // #endregion

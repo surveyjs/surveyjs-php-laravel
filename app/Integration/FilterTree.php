@@ -26,7 +26,7 @@ final class FilterTree
         'anyof' => 'list', 'noneof' => 'list', 'allof' => 'list', 'empty' => 'none', 'notempty' => 'none'];
 
     // #region sjs:records-query.filter
-    /** The checked tree (FilterTree::isValid) as nested where()s. Values are bindings, never SQL text. */
+    /** Translate the validated filter tree into query conditions with bound parameters */
     public static function apply(Builder $query, ?array $tree, array $fields): Builder
     {
         return $tree === null ? $query : $query->where(fn (Builder $q) => self::node($q, $tree, $fields));
@@ -39,20 +39,20 @@ final class FilterTree
             'or' => array_map(fn (array $item) => $q->orWhere(fn (Builder $q) => self::node($q, $item, $fields)), $node['or']),
             'not' => $q->whereNot(fn (Builder $q) => self::node($q, $node['not'], $fields)),
             'const' => $q->whereRaw($node['const'] ? '1 = 1' : '1 = 0'),
-            default => self::condition($q, self::prepare($node, $fields)),   // 400 "Unknown field: …"
+            default => self::condition($q, self::prepare($node, $fields)),
         };
     }
 
-    /** One condition. A positive test needs a value; a negative one holds for null, as in the list's own filter. */
     private static function condition(Builder $q, array|bool $c): void
     {
-        if (is_bool($c)) {                                                // the same answer for every record
+        if (is_bool($c)) {
             $q->whereRaw($c ? '1 = 1' : '1 = 0');
 
             return;
         }
         ['column' => $column, 'op' => $op, 'value' => $value] = $c;
         $is = fn (Closure $test) => $q->whereNotNull($column)->where($test);
+        // Include null values in negated comparisons to match filtering in the browser
         $isNot = fn (Closure $test) => $q->where(fn (Builder $q) => $q->whereNull($column)->orWhereNot($test));
         $equal = fn (Builder $q, $v) => $q->where(self::compared($q, $c), '=', self::comparedValue($c, $v));
         $in = fn (Builder $q) => $q->whereIn(self::compared($q, $c), array_map(fn ($v) => self::comparedValue($c, $v), $value));
@@ -63,12 +63,12 @@ final class FilterTree
             'notequal' => $isNot(fn (Builder $q) => $equal($q, $value)),
             'greater' => $is(fn (Builder $q) => $q->where($column, '>', $value)),
             'less' => $is(fn (Builder $q) => $q->where($column, '<', $value)),
-            // >= is "equal (trimmed, by case) or greater": plain >= for a number or a date
+            // Apply trimmed, case-insensitive text equality in inclusive comparisons
             'greaterorequal' => $is(fn (Builder $q) => $equal($q, $value)->orWhere($column, '>', $value)),
             'lessorequal' => $is(fn (Builder $q) => $equal($q, $value)->orWhere($column, '<', $value)),
             'contains' => $is(fn (Builder $q) => $like($q, $value)),
             'notcontains' => $isNot(fn (Builder $q) => $like($q, $value)),
-            'allof' => $is(fn (Builder $q) => array_map(fn (string $text) => $like($q, $text), $value)),   // every item is contained
+            'allof' => $is(fn (Builder $q) => array_map(fn (string $text) => $like($q, $text), $value)),
             'anyof' => $is($in),
             'noneof' => $isNot($in),
             'empty' => $q->where(fn (Builder $q) => $q->whereNull($column)->when($c['type'] === 'string', fn ($q) => $q->orWhere($column, ''))),

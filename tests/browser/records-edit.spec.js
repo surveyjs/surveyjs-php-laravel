@@ -27,10 +27,10 @@ test('each edit, added row and removed row is one request, and Data shows the ch
     const patched = page.waitForResponse(r => r.url().endsWith('/api/orders/1') && r.request().method() === 'PATCH');
     await edit(page, 1, 'Quantity', '42');
     expect((await patched).status()).toBe(204);
-    await cell(page, 2, 'Priority').check({ force: true });   // the switch covers its check box
+    await page.getByRole('checkbox', { name: 'row 2, column Priority', exact: true }).press('Space');
 
     const inserted = page.waitForResponse(r => new URL(r.url()).pathname === '/api/orders' && r.request().method() === 'POST');
-    await question(page).getByRole('button', { name: 'Add Row', exact: true }).click();
+    await question(page).getByRole('button', { name: 'Add Order', exact: true }).click();
     const stored = await (await inserted).json();
     expect(stored).toMatchObject({ customer: null, status: 'new', priority: false });
     expect(stored.id).toBeGreaterThan(240);   // AUTOINCREMENT: never an id used before, even after Start over

@@ -10,19 +10,21 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 // #region sjs:records-query.server
-// The fields a client may filter and sort by: name => [column, type]. Code: a request never names a column
+// Map allowed filter and sort fields to database columns and types
 $orderFields = [
     'id' => ['id', 'number'], 'customer' => ['customer', 'string'], 'country' => ['country', 'string'],
     'product' => ['product', 'string'], 'quantity' => ['quantity', 'number'], 'amount' => ['amount', 'number'],
     'ordered_on' => ['ordered_on', 'date'], 'status' => ['status', 'string'], 'priority' => ['priority', 'boolean'],
 ];
 
-// POST /api/orders/query — { skip, take, filter, sort } → { records, total }. It only reads: POST carries the JSON tree
+// Accept the filter tree in the POST body for a read-only query
 Route::post('/api/orders/query', function (Request $request) use ($orderFields) {
-    $read = ReadRequest::from($request, $orderFields, key: 'id');                    // 400 { error } unless the body fits
-    $orders = FilterTree::apply(DB::table('orders'), $read->filter, $orderFields);   // the tree as where()s, values bound
+    // Use the order ID to break ties so that the order stays consistent across pages
+    $read = ReadRequest::from($request, $orderFields, key: 'id');
+    $orders = FilterTree::apply(DB::table('orders'), $read->filter, $orderFields);
+    // Count all matching orders before taking a page
     $total = $orders->count();
-    foreach ($read->sort as [$field, $direction]) {                                  // the list's sort, then the key
+    foreach ($read->sort as [$field, $direction]) {
         FilterTree::orderBy($orders, $orderFields[$field], $direction);
     }
     $records = $orders->skip($read->skip)->take($read->take)->get();

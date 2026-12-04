@@ -1,4 +1,4 @@
-// Page, Sort, and Filter on the Server
+// Filter, Sort, and Paginate on the Server
 import { mountSurvey, page } from "./host.js";
 import { bindRetry, showDataError } from "./records-demo.js";
 
@@ -12,14 +12,14 @@ async function post(url, body) {
   return answer;
 }
 
-// The server pages, sorts and filters: each page, sort or filter change is one request for one page
 const source = {
+  // Delegate pagination, sorting, and filtering to the server
   capabilities: { paging: true, sorting: true, filtering: true },
-  // The filter goes as a JSON tree, never as expression text: the server reads values, not query text
+  // Convert the filter to a JSON tree so that the server can validate its conditions
   read: ({ skip, take, filter, sort }) =>
     post("/api/orders/query", { skip, take, filter: toFilterTree(filter), sort })
       .then(({ records, total }) => ({ records, total })),
-  // Optional: how many orders a filter matches, for the Filter Control's "Show N items"
+  // Provide an optional match count for the Filter Control's "Show N items" button
   count: (filter) => post("/api/orders/count", { filter: toFilterTree(filter) }).then(({ total }) => total)
 };
 

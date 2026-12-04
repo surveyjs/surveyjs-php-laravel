@@ -8,13 +8,15 @@ async function query(page, action) {
     return { body: response.request().postDataJSON(), answer: await response.json() };
 }
 
-test('each page, sort or filter change is one POST for one page, with the filter as a JSON tree', async ({ page }) => {
+test('changing the page, sort order, or filter sends one POST, with the filter as a JSON tree', async ({ page }) => {
     const requests = recordRequests(page);
     const first = await query(page, () => page.goto('/examples/records-query'));
     expect(first.body).toEqual({ skip: 0, take: 10, filter: null, sort: [] });
     expect(first.answer.total).toBe(240);
     expect(first.answer.records).toEqual(orders.slice(0, 10));
     await expectIds(page, orders.slice(0, 10).map(order => order.id));
+    const editors = question(page).locator('tbody :is(input, select, textarea):not(.sd-checkbox--view input[type="checkbox"][tabindex="-1"])');
+    await expect(editors).toHaveCount(0);
 
     const next = await query(page, () => question(page).getByRole('button', { name: 'Next', exact: true }).click());
     expect(next.body).toEqual({ skip: 10, take: 10, filter: null, sort: [] });

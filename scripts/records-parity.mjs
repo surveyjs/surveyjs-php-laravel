@@ -5,7 +5,7 @@
 //   node scripts/records-parity.mjs
 //
 // The list is the one records-load runs: the matrix of shared/definitions/records-load.json with a source that
-// answers every order (no capabilities), so the list filters and sorts in the browser's own way. Paging is
+// answers every order (no capabilities), so the list filters and sorts in the browser's own way. Pagination is
 // turned off, so every record that passes the filter shows. Run it again after a SurveyJS update and commit
 // the difference only after reading it: a change is a change in the library's filter or sort.
 import { readFileSync, writeFileSync } from "node:fs";

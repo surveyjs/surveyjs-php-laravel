@@ -10,25 +10,24 @@ use Illuminate\Support\Facades\Route;
 // The list reads with GET /api/orders (routes/examples/records-load.php) and writes one record at a time here.
 
 // #region sjs:records-edit.server
-// POST /api/orders — a new record, without id → 201 and the stored record: the list takes the key from it
 Route::post('/api/orders', function (Request $request) {
-    $values = Orders::values($request);                       // 422 { error }: an unknown field or a wrong type
-    $order = Orders::insert(['ordered_on' => now()->toDateString(), 'status' => 'new', ...$values]);   // the server's defaults
+    $values = Orders::values($request);
+    $order = Orders::insert(['ordered_on' => now()->toDateString(), 'status' => 'new', ...$values]);
 
+    // Return the saved order so that the matrix can use its assigned ID
     return response()->json($order, 201);
 });
 
-// PATCH /api/orders/{id} — only the changed fields: the others keep what the database holds
 Route::patch('/api/orders/{id}', function (Request $request, string $id) {
-    $values = Orders::values($request, update: true);         // 422 also for an id in the body
+    $values = Orders::values($request, update: true);
     $order = DB::table('orders')->where('id', $id);
     abort_unless($order->exists(), 404, 'Unknown order');
+    // Update only the fields sent by the client
     $order->update($values);
 
     return response()->noContent();
 });
 
-// DELETE /api/orders/{id}
 Route::delete('/api/orders/{id}', function (string $id) {
     abort_unless(DB::table('orders')->where('id', $id)->delete(), 404, 'Unknown order');
 

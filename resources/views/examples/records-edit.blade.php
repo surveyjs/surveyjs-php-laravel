@@ -1,14 +1,14 @@
 @extends('layouts.example')
 
 @section('description')
-    <p>Let users add, edit and delete records in a dynamic matrix. A key field and the <code>insert</code>, <code>update</code> and <code>remove</code> methods turn each change into one request, and an update sends only the fields that changed.</p>
+    <p>Let users add, edit, and delete database records directly in a table. The data source's <code>keyField</code> identifies each record, and its <code>insert</code>, <code>update</code>, and <code>remove</code> methods send one request per action. Updates include only the fields that changed.</p>
 @endsection
 
 @section('try')
-    <li>Edit a cell, add a row and delete a row. <strong>Requests</strong> shows one <code>PATCH</code>, <code>POST</code> or <code>DELETE</code> per action, and <strong>Data</strong> lists the changed, added and removed orders.</li>
-    <li>Inspect the <code>PATCH</code> request body: it holds only the field you changed.</li>
-    <li>Turn on <strong>Fail the next write</strong>, then edit a cell. The server rejects the change, the edit stays on screen, and the page says what failed.</li>
-    <li>Press <strong>Start over</strong> to restore the original orders. Your changes are stored only in your own copy of the demo database.</li>
+    <li>Edit a cell, delete a different order, then click <strong>Add Order</strong>. Open <strong>Requests</strong> to see the <code>PATCH</code>, <code>DELETE</code>, and <code>POST</code> requests. Open <strong>Data</strong> to see which orders were added, changed, or removed.</li>
+    <li>Expand the <code>PATCH</code> request and check which field the update sent.</li>
+    <li>Turn on <strong>Fail the next write</strong>, then edit a cell. The server rejects the update, and the demo shows an error while keeping your edit visible.</li>
+    <li>Click <strong>Start over</strong> to restore the sample orders. Your changes affect only your copy of the sample data.</li>
 @endsection
 
 @section('actions')

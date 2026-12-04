@@ -11,25 +11,20 @@
     --sjs2-layout-component-page-header-padding-horizontal: 0px;
 }
 
-/* SurveyJS 3.3.0, a framed Dynamic Panel (Load Records):
-   - its frame is a box-shadow outside the box, which the scroll area clips once the page has no horizontal padding:
-     draw it inside;
-   - the expand arrow of a collapsed panel sits 24px left of its title (inset-inline-start: -x300), but the Tailwind
-     adapter gives panel headers 16px, so the arrow crossed the frame: add the arrow's room (the phone layout puts
-     the icon at the end instead);
-   - with the title hidden, the sort bar has no header around it: pad it like a panel header;
-   - a collapsed panel's title gets the same space above and below. */
-.sjs-theme-overrides .sd-question--paneldynamic.sd-question--with-frame {
-    --sd-question-container-box-shadow: inset 0 0 0 1px var(--sjs2-color-component-panel-dynamic-default-border);
+/* Compact columns in Add, Edit, and Delete Records */
+.sjs-theme-overrides [data-name="orders"] .sd-formbox__input[type="date"] {
+    --sjs2-layout-component-input-medium-content-padding-horizontal: var(--sjs2-spacing-x050);
 }
-.sjs-theme-overrides .sd-question--paneldynamic.sd-question--with-frame .sd-question__sort-bar-top {
-    padding: var(--sjs2-layout-component-panel-header-padding-bottom) var(--sjs2-layout-component-panel-header-padding-right) 0
-        var(--sjs2-layout-component-panel-header-padding-left);
+
+.sjs-theme-overrides [data-name="orders"] .sd-dropdown {
+    --sjs2-layout-component-action-small-box-padding-horizontal: var(--sjs2-spacing-x025);
+    --sjs2-layout-component-formbox-medium-padding-horizontal: 0px;
+    --sjs2-layout-component-formbox-medium-gap: 0px;
+    --sjs2-layout-component-input-medium-action-group-gap: 0px;
+    --sjs2-layout-component-input-medium-content-padding-horizontal: 0px;
+    padding-inline-start: var(--sjs2-spacing-x100);
 }
-.sjs-theme-overrides .sd-question--paneldynamic.sd-question--with-frame .sd-panel {
-    --sd-panel-header-padding-block: var(--sjs2-layout-component-panel-header-padding-bottom);
-}
-.sjs-theme-overrides:not(.sd-root-modern--mobile) .sd-question--paneldynamic.sd-question--with-frame .sd-panel {
-    --sd-panel-header-padding-inline: calc(var(--sjs2-layout-component-panel-header-padding-left) + var(--sjs2-spacing-x300))
-        var(--sjs2-layout-component-panel-header-padding-right);
+
+.sjs-theme-overrides [data-name="orders"] .sd-table:not(.sd-table--view) .sd-table__cell--boolean .sd-table__header-sort-button {
+    padding-inline: var(--sjs2-spacing-x050);
 }

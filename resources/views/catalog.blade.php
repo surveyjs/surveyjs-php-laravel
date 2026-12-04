@@ -3,7 +3,7 @@
 @php
     $sections = [
         'Run Forms' => 'SurveyJS Form Library displays forms in the browser. Start with a PHP endpoint that saves submitted answers, then add the workflows your application needs.',
-        'Work with Records' => 'A dynamic matrix or a dynamic panel in SurveyJS Form Library can show, page, sort, filter and edit records from your database. Your PHP backend reads the records, and can run the queries and save the changes.',
+        'Work with Records' => 'Use a Dynamic Matrix in SurveyJS Form Library to display database records. Filter, sort, and paginate records in the browser or on the server, and let users add, edit, and delete records through your PHP backend.',
         'Analyze Results with Dashboard' => 'SurveyJS Dashboard lets users analyze responses with interactive charts in the browser. Your PHP backend supplies the saved responses.',
         'Edit Forms in Survey Creator' => 'Survey Creator lets users build and edit forms in the browser. Your PHP backend loads and saves form JSON schemas and checks that users have permission to make changes.',
         'Run Server-Side Workflows' => 'Use a Node.js service alongside your PHP application to run SurveyJS workflows: validate responses, check form schemas, generate PDFs, and extract answers from documents.',

@@ -217,11 +217,11 @@
     {
       "slug": "records-load",
       "section": "Work with Records",
-      "anchor": "load-records",
-      "title": "Load Records",
+      "anchor": "load-all-records-into-the-client",
+      "title": "Load All Records into the Client",
       "status": "done",
       "page": "/examples/records-load",
-      "need": "You need to show records from your database in a form.",
+      "need": "The dataset is small enough to load and process in the browser.",
       "licence": "MIT",
       "endpoints": [
         "GET /api/orders"
@@ -240,11 +240,11 @@
     {
       "slug": "records-query",
       "section": "Work with Records",
-      "anchor": "page-sort-and-filter-on-the-server",
-      "title": "Page, Sort, and Filter on the Server",
+      "anchor": "filter-sort-and-paginate-on-the-server",
+      "title": "Filter, Sort, and Paginate on the Server",
       "status": "done",
       "page": "/examples/records-query",
-      "need": "There are too many records to load at once.",
+      "need": "Users need to browse a dataset that's too large to load all at once.",
       "licence": "MIT",
       "endpoints": [
         "POST /api/orders/query",
@@ -270,7 +270,7 @@
       "title": "Add, Edit, and Delete Records",
       "status": "done",
       "page": "/examples/records-edit",
-      "need": "Users need to change records in your database from a form.",
+      "need": "Users need to manage database records directly from a form.",
       "licence": "MIT",
       "endpoints": [
         "GET /api/orders",

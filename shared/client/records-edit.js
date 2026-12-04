@@ -13,12 +13,12 @@ async function send(method, url, body) {
   return answer;
 }
 
-// keyField and the write methods make the matrix editable: one request per added, edited or removed record
 const source = {
   read: () => send("GET", "/api/orders"),
+  // Use the order ID to identify records when updating or deleting them
   keyField: "id",
-  insert: (record) => send("POST", "/api/orders", record),          // the stored record: the new row gets its id
-  // Only the changed fields: the server keeps the rest of the record as it is
+  insert: (record) => send("POST", "/api/orders", record),
+  // Send only changed fields and use null for cleared values
   update: (id, record, changedFields) =>
     send("PATCH", `/api/orders/${id}`, Object.fromEntries(changedFields.map((field) => [field, record[field] ?? null]))),
   remove: (id) => send("DELETE", `/api/orders/${id}`)
@@ -26,7 +26,7 @@ const source = {
 
 const survey = new Model(page.definition);
 survey.getQuestionByName("orders").dataSource = source;
-survey.onDynamicDataError.add((_, options) => showDataError(options));   // the failed edit stays on screen
+survey.onDynamicDataError.add((_, options) => showDataError(options));
 // #endregion
 
 bindRetry(survey);
