@@ -12,19 +12,21 @@ use Illuminate\Support\Facades\Route;
 // The service is SurveyJS Server, next to this app: see docker-compose.yml and config/surveyjs.php.
 
 // #region sjs:validate-response.server
-// POST /api/responses — ask the SurveyJS service to validate, then store as usual
 Route::post('/api/responses', function (Request $request) {
-    $body = json_decode($request->getContent(), flags: JSON_THROW_ON_ERROR);    // the raw body keeps {} as {} (see Save Responses)
+    // Decode the raw body so that empty JSON objects stay objects
+    $body = json_decode($request->getContent(), flags: JSON_THROW_ON_ERROR);
     abort_unless(is_object($body) && is_string($body->formId ?? null) && is_object($body->data ?? null), 400, 'Expected { formId, data } with an answers object');
+    // Validate against the stored form schema
     $definition = DB::table('forms')->where('key', $body->formId ?? null)->value('json') ?? abort(404, 'Unknown form');
     $check = SurveyJsService::post('/response', ['schema' => json_decode($definition), 'response' => $body->data ?? null], timeout: 10);
     if ($check->status() === 422 && $check->json('errors') !== null && ! array_key_exists('warnings', $check->json())) {
-        return response()->json(['errors' => $check->object()->errors], 400);    // the answers don't fit the definition
+        return response()->json(['errors' => $check->object()->errors], 400);
     }
-    if ($check->status() !== 200 || $check->body() !== '{}') {                  // fail closed: only exactly {} means valid
+    // An empty JSON object is the validator's success result
+    if ($check->status() !== 200 || $check->body() !== '{}') {
         SurveyJsService::unexpected('/response', $check, $check->status() === 422 && $check->json('warnings') !== null ? 'The stored definition has errors' : 'SurveyJS service error');
     }
-    $id = StoredJson::insertResponse($body->formId, $body->data);               // stored as it arrived: 1.0 stays 1.0
+    $id = StoredJson::insertResponse($body->formId, $body->data);
 
     return response()->json(['id' => $id], 201);
 });

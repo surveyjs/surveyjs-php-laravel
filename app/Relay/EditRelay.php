@@ -19,13 +19,12 @@ use Workerman\Timer;
 final class EditRelay
 {
     // #region sjs:edit-together.server
-    // The same kind of relay as Fill Forms Together, keeping an append-only log instead of a value map:
-    // Creator records must be replayed in order. Run as its own process: php artisan relay:edit
-    private array $rooms = [];   // room key => EditRoom { seed, log, clients }
+    // Keep edits in order so that new participants can replay them
+    private array $rooms = [];
 
     public function onConnect(TcpConnection $c, Request $request): void
     {
-        $user = $this->editor($request);                                     // may this user edit this form?
+        $user = $this->editor($request);
         $formId = $this->formId($request);
         $roomKey = $formId === null ? null : RoomKey::fromHandshake($request, $formId);
         if (! $user || $roomKey === null) {
@@ -33,16 +32,17 @@ final class EditRelay
 
             return;
         }
-        $room = $this->rooms[$roomKey] ??= new EditRoom($this->savedDefinition($formId));   // seed = saved definition
-        $room->cancelDrop();                                                  // back within 2 s: keep the room
+        $room = $this->rooms[$roomKey] ??= new EditRoom($this->savedDefinition($formId));
+        $room->cancelDrop();
         $c->context->roomKey = $roomKey;
         $c->context->id = bin2hex(random_bytes(8));
         $c->context->name = self::name($request->get('name'), $user->name);
         $c->context->slot = $room->freeSlot();
         $c->context->state = null;
         $room->clients[$c->id] = $c;
+        // Initialize the editor before sending presence updates
         $this->send($c, ['type' => 'init', 'clientId' => $c->context->id, 'colorIndex' => $c->context->slot,
-            'color' => EditRoom::PALETTE[$c->context->slot], 'seed' => $room->seed, 'log' => $room->log]);   // init first
+            'color' => EditRoom::PALETTE[$c->context->slot], 'seed' => $room->seed, 'log' => $room->log]);
         if ($peers = $room->roster($c)) {
             $this->send($c, ['type' => 'presence-sync', 'peers' => $peers]);
         }
@@ -50,18 +50,19 @@ final class EditRelay
 
     public function onMessage(TcpConnection $from, string $raw): void
     {
-        $msg = json_decode($raw);                                                // records stay opaque: {} is relayed as {}
+        // Preserve empty JSON objects when forwarding messages
+        $msg = json_decode($raw);
         $room = $this->rooms[$from->context->roomKey ?? ''] ?? null;
         if (! $room || ! $msg instanceof stdClass) {
             return;
         }
-        if (($msg->type ?? '') === 'append' && isset($msg->payload)) {          // append, then fan out
+        if (($msg->type ?? '') === 'append' && isset($msg->payload)) {
             $room->log[] = $msg->payload;
             $room->broadcast($from, ['type' => 'record', 'from' => $from->context->id, 'payload' => $msg->payload]);
         } elseif (($msg->type ?? '') === 'presence' && isset($msg->state) && strlen($raw) <= 4096) {
             $from->context->state = $msg->state;
             $room->broadcast($from, ['type' => 'presence', 'peer' => EditRoom::peer($from)]);
-        }                                                                        // unknown types: ignore
+        }
     }
 
     public function onClose(TcpConnection $c): void
@@ -72,7 +73,8 @@ final class EditRelay
         }
         unset($room->clients[$c->id]);
         $room->broadcast($c, ['type' => 'presence-leave', 'clientId' => $c->context->id]);
-        if (count($room->clients) === 0) {                                      // the log lives until the room empties
+        // Give participants a short window to reconnect before discarding the empty room
+        if (count($room->clients) === 0) {
             $room->dropTimer = Timer::add(2, fn () => count($room->clients) === 0 && $this->drop($c->context->roomKey), [], false);
         }
     }

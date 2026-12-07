@@ -11,13 +11,12 @@ use Illuminate\Support\Facades\Route;
 // This file holds only the PUT, so LINT_DEFINITIONS=true can swap in lint-definition.php.
 
 // #region sjs:creator-load-save.server
-// PUT /api/forms/{id} — store the definition as-is: it's one JSON document
 Route::put('/api/forms/{id}', function (Request $request, string $id) {
-    Gate::authorize('edit-forms'); // editing is an admin action: 403 otherwise
-    // The raw body, not $request->input(): PHP arrays would turn {} into [] in the stored JSON
+    Gate::authorize('edit-forms');
+    // Decode the raw body so that empty JSON objects stay objects
     $definition = json_decode($request->getContent(), flags: JSON_THROW_ON_ERROR);
-    StoredJson::put('forms', $id, $definition); // stored as it arrived: 1.0 stays 1.0
+    StoredJson::put('forms', $id, $definition);
 
-    return response()->noContent(); // the next page load renders the new version
+    return response()->noContent();
 });
 // #endregion

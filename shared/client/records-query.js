@@ -19,7 +19,7 @@ const source = {
   read: ({ skip, take, filter, sort }) =>
     post("/api/orders/query", { skip, take, filter: toFilterTree(filter), sort })
       .then(({ records, total }) => ({ records, total })),
-  // Provide an optional match count for the Filter Control's "Show N items" button
+  // Supply an optional match count for the Filter control's "Show N items" button
   count: (filter) => post("/api/orders/count", { filter: toFilterTree(filter) }).then(({ total }) => total)
 };
 

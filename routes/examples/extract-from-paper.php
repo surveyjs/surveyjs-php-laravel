@@ -28,16 +28,17 @@ Route::get('/api/work-orders/blank.pdf', function () {
 // #endregion
 
 // #region sjs:extract-from-paper.server
-// POST /api/work-orders/extract — send the uploaded scan to the SurveyJS service; return a draft response
 Route::post('/api/work-orders/extract', function (Request $request) {
     $scan = $request->file('scan') ?? abort(400, 'Upload the scan in a field named "scan"');
     abort_if(! $scan instanceof UploadedFile || ! $scan->isValid() || $scan->getSize() > 5 * 1024 * 1024, 413, 'The scan must be a file of 5 MB or less');
     abort_unless(in_array($scan->getMimeType(), ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif'], true), 400, 'The file is not a PDF, PNG, JPEG, WebP or GIF document');
-    $out = SurveyJsService::post('/extract', [                                  // JSON with base64, not multipart
+    // Send the schema and the Base64-encoded scan in the service's JSON payload
+    $out = SurveyJsService::post('/extract', [
         'schema' => json_decode(DB::table('forms')->where('key', 'work-order')->value('json')), 'document' => base64_encode($scan->get())], timeout: 120);
     $result = $out->object();
 
-    return match (true) {                                                       // nothing is saved: a person reviews the draft
+    // Return a draft for the user to review before saving
+    return match (true) {
         $out->status() === 200 && is_object($result) && is_object($result->data ?? null) => response()->json(
             ['answers' => $result->data, 'confidence' => $result->confidence ?? [], 'uniqueId' => $result->uniqueId ?? null]),
         $out->status() === 400 && $out->json('error') === 'INVALID_DOCUMENT' => response()->json(['error' => 'The file is not a PDF, PNG, JPEG, WebP or GIF document'], 400),

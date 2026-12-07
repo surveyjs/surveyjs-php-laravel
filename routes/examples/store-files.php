@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
 // #region sjs:store-files.server
-// POST /api/files — store uploads, return their ids in the same order
 Route::post('/api/files', function (Request $request) {
     $validation = Validator::make($request->all(), [
         'files' => 'required|array|min:1',
@@ -20,11 +19,10 @@ Route::post('/api/files', function (Request $request) {
     ]);
     abort_if($validation->fails(), 422, $validation->errors()->first());
     $ids = [];
-    // Field "files[]": PHP keeps only the last of several "files"
     foreach ($request->file('files') as $file) {
         abort_unless($file->isValid(), 400, $file->getErrorMessage());
         $id = (string) Str::uuid();
-        // The "uploads" disk: local, S3…; named by id, never by the client
+        // Use a generated storage key and keep the original filename as metadata
         $file->storeAs('', $id, 'uploads');
         DB::table('files')->insert([
             'id' => $id, 'name' => $file->getClientOriginalName(), 'type' => $file->getMimeType(),
@@ -32,17 +30,19 @@ Route::post('/api/files', function (Request $request) {
         $ids[] = $id;
     }
 
+    // Return IDs in upload order so that each ID can be matched to its file
     return response()->json($ids);
 });
 // #endregion
 
 // #region sjs:store-files.download
-// GET /api/files/{id} — the content, for private files only; check access first
 Route::get('/api/files/{id}', function (string $id) {
     $file = DB::table('files')->find($id);
-    abort_if(! $file || Gate::denies('read-file', $file), 404);   // 404, not 403: don't confirm the file exists
+    // Use the same status for missing and inaccessible files to conceal their existence
+    abort_if(! $file || Gate::denies('read-file', $file), 404);
 
-    return Storage::disk('uploads')->response($id, $file->name, [   // nosniff and sandbox: an uploaded HTML or SVG never runs as this site
+    // Sandbox the response to block scripts in uploaded documents
+    return Storage::disk('uploads')->response($id, $file->name, [
         'Content-Type' => $file->type, 'X-Content-Type-Options' => 'nosniff', 'Content-Security-Policy' => 'sandbox',
     ]);
 });

@@ -22,12 +22,11 @@ use Workerman\Timer;
 final class FillRelay
 {
     // #region sjs:fill-together.server
-    // Run the relay as its own process and relay JSON: php artisan relay:fill
-    private array $rooms = [];   // room key => Room { seed, values, clients }
+    private array $rooms = [];
 
     public function onConnect(TcpConnection $c, Request $request): void
     {
-        $user = $this->user($request);                                       // may this user open this record?
+        $user = $this->user($request);
         $recordId = $this->recordId($request);
         $roomKey = $recordId === null ? null : RoomKey::fromHandshake($request, $recordId);
         if (! $user || $roomKey === null) {
@@ -35,8 +34,9 @@ final class FillRelay
 
             return;
         }
-        $room = $this->rooms[$roomKey] ??= new Room(...$this->seed($recordId));   // the definition + the saved answers
-        $room->cancelDrop();                                                  // back within 2 s: keep the room
+        // Start each new room with the form schema and saved answers
+        $room = $this->rooms[$roomKey] ??= new Room(...$this->seed($recordId));
+        $room->cancelDrop();
         $c->context->roomKey = $roomKey;
         $c->context->id = bin2hex(random_bytes(8));
         $c->context->name = self::name($request->get('name'), $user->name);
@@ -51,7 +51,7 @@ final class FillRelay
 
     public function onMessage(TcpConnection $from, string $raw): void
     {
-        $msg = json_decode($raw);                                                // objects stay objects: {} is relayed as {}
+        $msg = json_decode($raw);
         $room = $this->rooms[$from->context->roomKey ?? ''] ?? null;
         if (! $room || ! $msg instanceof stdClass) {
             return;
@@ -61,13 +61,13 @@ final class FillRelay
         } elseif (($msg->type ?? '') === 'value' && is_string($msg->key ?? null) && $room->responseId === null) {
             $room->values[$msg->key] = $msg->value ?? null;
             $room->broadcast($from, ['type' => 'value', 'from' => $from->context->id, 'key' => $msg->key, 'value' => $msg->value ?? null]);
-        } elseif (($msg->type ?? '') === 'presence' && isset($msg->state) && strlen($raw) <= 4096) {   // stamp identity, relay
+        } elseif (($msg->type ?? '') === 'presence' && isset($msg->state) && strlen($raw) <= 4096) {
             $retain = ($msg->retain ?? true) !== false;
             if ($retain) {
                 $from->context->state = $msg->state;
             }
             $room->broadcast($from, ['type' => 'peer', 'retain' => $retain, 'peer' => Room::peer($from, $msg->state)], droppable: ! $retain);
-        }                                                                        // unknown types: ignore
+        }
     }
 
     public function onClose(TcpConnection $c): void
@@ -78,14 +78,14 @@ final class FillRelay
         }
         unset($room->clients[$c->id]);
         $room->broadcast($c, ['type' => 'peer-left', 'clientId' => $c->context->id]);
-        if (count($room->clients) === 0) {                                      // drop the room 2 s after the last person leaves
+        if (count($room->clients) === 0) { // Give participants time to reconnect
             $room->dropTimer = Timer::add(2, fn () => count($room->clients) === 0 && $this->drop($c->context->roomKey), [], false);
         }
     }
     // #endregion
 
     // #region sjs:fill-together.complete
-    // Save once per room session and send the same confirmation to every participant
+    // Save one response per room session and send its ID to every participant
     private function complete(TcpConnection $from, Room $room, stdClass $data): void
     {
         try {

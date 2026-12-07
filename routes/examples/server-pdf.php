@@ -7,10 +7,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 // #region sjs:server-pdf.server
-// GET /api/claims/{id}/pdf — ask the SurveyJS service for the filled form and pass the PDF through
 Route::get('/api/claims/{id}/pdf', function (string $id) {
     $claim = DB::table('responses')->where('form_id', 'claim')->where('id', $id)->first() ?? abort(404, 'Unknown claim');
-    // Use the schema version recorded with the response
+    // Use the schema version recorded with the response when available
     $definition = match ($claim->definition_version) {
         'v1', 'v2' => file_get_contents(base_path("shared/definitions/relational-storage.{$claim->definition_version}.json")),
         null => DB::table('forms')->where('key', 'claim')->value('json'),

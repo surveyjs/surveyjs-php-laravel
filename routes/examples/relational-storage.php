@@ -8,17 +8,17 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 // #region sjs:relational-storage.server
-// POST /api/claims — original JSON first, then the columns you query
 Route::post('/api/claims', function (Request $request) {
-    // The raw body, not $request->input(): PHP arrays would turn {} into [] in the stored JSON
+    // Decode the raw body so that empty JSON objects stay objects
     $body = json_decode($request->getContent(), flags: JSON_THROW_ON_ERROR);
     abort_unless(isset($body->data, $body->definitionVersion), 400, 'Expected { data, definitionVersion }');
 
+    // Save the full response and its queryable columns in one transaction
     $id = DB::transaction(function () use ($body) {
-        $responseId = StoredJson::insertResponse('claim', $body->data, [          // the original, stored as it arrived: 1.0 stays 1.0
-            'definition_version' => $body->definitionVersion,                    // keep the original and its version
+        $responseId = StoredJson::insertResponse('claim', $body->data, [
+            'definition_version' => $body->definitionVersion,
         ]);
-        DB::table('claims')->insert([                                            // keys come from valueName
+        DB::table('claims')->insert([
             'response_id' => $responseId,
             'customer_email' => $body->data->customer_email ?? null,
             'amount' => $body->data->amount ?? null,

@@ -9,16 +9,15 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 // #region sjs:load-definition-variables-data.server
-// Option A: Embed the schema and user variables in the HTML response
 Route::get('/claim', function () {
     $definition = json_decode(file_get_contents(base_path('shared/definitions/load-definition-variables-data.json')));
     $user = Auth::user();
     $variables = ['user' => ['name' => $user?->name, 'plan' => $user?->plan]];
 
-    return view('examples.load-definition-variables-data', compact('definition', 'variables'));   // Use Js::from() in the view to escape JSON for an inline script
+    // Use Js::from() in the Blade template to embed the schema and variables
+    return view('examples.load-definition-variables-data', compact('definition', 'variables'));
 });
 
-// Option B: Return the definition, variables, and previous answers in one response
 Route::get('/api/forms/{id}', function (Request $request, string $id) {
     $user = Auth::user();
     $definition = DB::table('forms')->where('key', $id)->value('json') ?? abort(404, 'Unknown form');
@@ -27,9 +26,10 @@ Route::get('/api/forms/{id}', function (Request $request, string $id) {
     $data = $request->filled('record') ? $record->value('data') : null;
 
     return StoredJson::response([
-        'definition' => json_decode($definition),                                // Return the stored form definition
+        'definition' => json_decode($definition),
         'variables' => ['user' => ['name' => $user?->name, 'plan' => $user?->plan]],
-        'data' => $data === null ? new stdClass : json_decode($data),           // Return previous answers, or {} when none are available
+        // Return an empty JSON object when there are no saved answers
+        'data' => $data === null ? new stdClass : json_decode($data),
     ]);
 });
 // #endregion
