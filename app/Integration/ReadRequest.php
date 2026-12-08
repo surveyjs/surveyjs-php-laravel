@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 
 /**
  * The validated read request for server-side pagination includes { skip, take, filter, sort }. The client sends
- * IDynamicDataReadRequest with filter = toFilterTree(request.filter). Anything else answers 400 { error }.
+ * IDataSourceReadRequest with filter = toFilterTree(request.filter). Anything else answers 400 { error }.
  * The checks are plumbing; routes/examples/records-query.php shows what the endpoint does with the result.
  */
 final class ReadRequest

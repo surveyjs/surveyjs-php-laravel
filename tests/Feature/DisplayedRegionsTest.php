@@ -14,27 +14,25 @@ use Tests\TestCase;
  */
 class DisplayedRegionsTest extends TestCase
 {
-    private const RAW_BODY = 'The raw body, not $request->input(): PHP arrays would turn {} into [] in the stored JSON';
+    private const RAW_BODY = 'Decode the raw body so that empty JSON objects stay objects';
 
     private const DECODE = 'json_decode($request->getContent(), flags: JSON_THROW_ON_ERROR)';
-
-    private const AS_IT_ARRIVED = 'stored as it arrived: 1.0 stays 1.0';
 
     /** region => [file, the texts it must contain] */
     public static function pitfalls(): array
     {
         return [
-            'save-response.server' => ['routes/examples/save-response.php', ['Read the raw request body to prevent PHP arrays from turning {} into [] in stored JSON', self::DECODE, 'Preserve float values such as 1.0', 'TrimStrings', 'ConvertEmptyStringsToNull', 'bootstrap/app.php']],
-            'load-definition-variables-data.server' => ['routes/examples/load-definition-variables-data.php', ['Return previous answers, or {} when none are available']],
-            'resume-progress.server' => ['routes/examples/resume-progress.php', ['Read the raw request body to prevent PHP arrays from turning {} into [] in stored JSON', self::DECODE, 'Preserve float values such as 1.0']],
-            'store-files.server' => ['routes/examples/store-files.php', ['Field "files[]": PHP keeps only the last of several "files"']],
-            'store-files.download' => ['routes/examples/store-files.php', ['404, not 403', 'nosniff', 'sandbox']],
-            'relational-storage.server' => ['routes/examples/relational-storage.php', [self::RAW_BODY, self::DECODE, self::AS_IT_ARRIVED]],
-            'dashboard.server' => ['routes/examples/dashboard.php', ['documents as stored, not re-encoded']],
-            'creator-load-save.server' => ['routes/examples/creator-load-save.php', [self::RAW_BODY, self::DECODE, self::AS_IT_ARRIVED]],
-            'variable-presets.server' => ['routes/examples/variable-presets.php', [self::RAW_BODY, self::DECODE, self::AS_IT_ARRIVED]],
-            'validate-response.server' => ['routes/examples/validate-response.php', ['the raw body keeps {} as {} (see Save Responses)', self::DECODE, self::AS_IT_ARRIVED]],
-            'lint-definition.server' => ['routes/examples/lint-definition.php', ['the raw body keeps {} as {} (see Load and Save Form JSON Schemas)', self::DECODE, self::AS_IT_ARRIVED]],
+            'save-response.server' => ['routes/examples/save-response.php', [self::RAW_BODY, self::DECODE]],
+            'load-definition-variables-data.server' => ['routes/examples/load-definition-variables-data.php', ['Return an empty JSON object when there are no saved answers', 'new stdClass']],
+            'resume-progress.server' => ['routes/examples/resume-progress.php', [self::RAW_BODY, self::DECODE]],
+            'store-files.server' => ['routes/examples/store-files.php', ['Use a generated storage key and keep the original filename as metadata']],
+            'store-files.download' => ['routes/examples/store-files.php', ['Use the same status for missing and inaccessible files to conceal their existence', '404', 'nosniff', 'sandbox']],
+            'relational-storage.server' => ['routes/examples/relational-storage.php', [self::RAW_BODY, self::DECODE]],
+            'dashboard.server' => ['routes/examples/dashboard.php', ['Reuse the stored JSON text when returning answers alone']],
+            'creator-load-save.server' => ['routes/examples/creator-load-save.php', [self::RAW_BODY, self::DECODE]],
+            'variable-presets.server' => ['routes/examples/variable-presets.php', [self::RAW_BODY, self::DECODE]],
+            'validate-response.server' => ['routes/examples/validate-response.php', [self::RAW_BODY, self::DECODE, 'An empty JSON object is the validator\'s success result']],
+            'lint-definition.server' => ['routes/examples/lint-definition.php', [self::RAW_BODY, self::DECODE]],
         ];
     }
 

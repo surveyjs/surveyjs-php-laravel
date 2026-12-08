@@ -26,7 +26,7 @@ const source = {
 
 const survey = new Model(page.definition);
 survey.getQuestionByName("orders").dataSource = source;
-survey.onDynamicDataError.add((_, options) => showDataError(options));
+survey.onDataSourceError.add((_, options) => showDataError(options));
 // #endregion
 
 bindRetry(survey);
