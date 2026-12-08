@@ -4,7 +4,7 @@
 //
 //   node scripts/records-parity.mjs
 //
-// The list is the one records-load runs: the matrix of shared/definitions/records-load.json with a source that
+// The list is the one records-load runs: the Dynamic Panel of shared/definitions/records-load.json with a source that
 // answers every order (no capabilities), so the list filters and sorts in the browser's own way. Paging is
 // turned off, so every record that passes the filter shows. Run it again after a SurveyJS update and commit
 // the difference only after reading it: a change is a change in the library's filter or sort.
@@ -55,14 +55,14 @@ const cases = [
 ];
 
 const survey = new Model(definition);
-const matrix = survey.getQuestionByName("orders");
-matrix.pageSize = 0;
-matrix.dataSource = { read: () => orders.map((order) => ({ ...order })) };
+const panels = survey.getQuestionByName("orders");
+panels.pageSize = 0;
+panels.dataSource = { read: () => orders.map((order) => ({ ...order })) };
 
 const results = cases.map(([name, expression, sort]) => {
-  matrix.filterExpression = expression;
-  matrix.sortCriteria = sort;
-  const ids = matrix.visibleRows.map((row) => row.value.id);
+  panels.filterExpression = expression;
+  panels.sortCriteria = sort;
+  const ids = panels.visiblePanels.map((panel) => panel.getValue().id);
   return { name, expression, filter: toFilterTree(expression), sort, ids };
 });
 

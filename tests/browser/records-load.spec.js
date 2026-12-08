@@ -34,6 +34,8 @@ test('the list sorts by up to three fields', async ({ page }) => {
     const pick = async (field, name) => {
         await bar.getByRole('button', { name: field }).click();
         await page.getByRole('menuitemradio', { name, exact: true }).click();
+        // The next level's field list has the same items: wait until this one has closed
+        await expect(page.getByRole('menuitemradio')).toHaveCount(0);
     };
     await expect(addLevel).toBeDisabled();   // until the first level sorts by a field
 

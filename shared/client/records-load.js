@@ -18,6 +18,6 @@ const survey = new Model(page.definition);
 survey.getQuestionByName("orders").dataSource = source;   // a Dynamic Panel: 10 collapsed orders per page
 // #endregion
 
-survey.onDynamicDataError.add((_, options) => showDataError(options));
+survey.onDataSourceError.add((_, options) => showDataError(options));
 bindRetry(survey);
 mountSurvey(survey);

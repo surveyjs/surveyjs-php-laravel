@@ -1,5 +1,5 @@
 // Demo only: what the Work with Records pages show around the records. When a read or a write fails, the survey
-// keeps the records it shows and does nothing else (survey.onDynamicDataError): the page says what failed in
+// keeps the records it shows and does nothing else (survey.onDataSourceError): the page says what failed in
 // [data-show="records-status"], and a failed read offers Retry (#retry-load), which reads the source again.
 import { note, onRequest, show } from "./host.js";
 
