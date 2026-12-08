@@ -50,8 +50,8 @@ test('a failed read says what failed, and Retry reads again', async ({ page }) =
     await expectIds(page, []);
 
     fail = false;
-    await page.getByRole('button', { name: 'Retry loading', exact: true }).click();
+    await page.locator('#retry-load').click();
     await expectIds(page, range(1, 10));
     await expect(status).toBeHidden();
-    await expect(page.getByRole('button', { name: 'Retry loading', exact: true })).toBeHidden();
+    await expect(page.locator('#retry-load')).toBeHidden();
 });

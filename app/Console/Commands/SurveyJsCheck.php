@@ -37,6 +37,8 @@ class SurveyJsCheck extends Command
 
     private const SERVICE_SHA = 'db1ac24b5f984511bbac463c890b6b0a3ebd2dc9';
 
+    private const CONTRACT = 'server-integration-v5';
+
     private array $errors = [];
 
     public function handle(): int
@@ -70,8 +72,8 @@ class SurveyJsCheck extends Command
     private function checkShared(): void
     {
         $contract = trim((string) @file_get_contents(base_path('shared/CONTRACT')));
-        if ($contract !== 'server-integration-v4') {
-            $this->errors[] = "shared/CONTRACT must read server-integration-v4, found \"{$contract}\"";
+        if ($contract !== self::CONTRACT) {
+            $this->errors[] = 'shared/CONTRACT must read '.self::CONTRACT.", found \"{$contract}\"";
         }
 
         $files = collect(File::allFiles(base_path('shared')))
@@ -122,6 +124,18 @@ class SurveyJsCheck extends Command
             if ($pinned !== $version) {
                 $this->errors[] = "package.json pins {$name} to ".($pinned ?? 'nothing').", expected exactly {$version}";
             }
+        }
+
+        if (($manifest['contract'] ?? null) !== self::CONTRACT) {
+            $this->errors[] = 'contract in the manifest must be '.self::CONTRACT;
+        }
+
+        // The non-JS ports may validate the filter tree with this copy, so it must be the installed survey-core's
+        $schema = base_path('node_modules/survey-core/filter-tree.schema.json');
+        if (! is_file($schema)) {
+            $this->errors[] = 'node_modules/survey-core/filter-tree.schema.json is missing: run npm install';
+        } elseif (json_decode((string) file_get_contents($schema), true) !== json_decode((string) @file_get_contents(base_path('shared/seed/filter-tree.schema.json')), true)) {
+            $this->errors[] = 'shared/seed/filter-tree.schema.json differs from node_modules/survey-core/filter-tree.schema.json: copy it again';
         }
 
         if (($manifest['surveyjsService'] ?? null) !== 'surveyjs/surveyjs-server@'.self::SERVICE_SHA) {

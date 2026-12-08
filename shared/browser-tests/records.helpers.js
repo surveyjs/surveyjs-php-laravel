@@ -1,6 +1,6 @@
 // Shared by the Work with Records specs: the seeded orders, the records a page shows and the requests it sends.
 import { expect } from '@playwright/test';
-import { sharedJson } from '../../shared/browser-tests/helpers.js';
+import { sharedJson } from './helpers.js';
 
 export const orders = sharedJson('seed/orders.json');
 

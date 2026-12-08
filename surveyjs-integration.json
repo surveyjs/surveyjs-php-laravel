@@ -1,5 +1,5 @@
 {
-  "contract": "server-integration-v4",
+  "contract": "server-integration-v5",
   "platform": "php",
   "framework": "laravel",
   "repo": "surveyjs/surveyjs-php-laravel",

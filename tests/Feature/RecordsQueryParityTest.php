@@ -10,7 +10,7 @@ use Tests\TestCase;
 
 /**
  * POST /api/orders/query returns the records survey-core's own list returns when it filters and sorts the same
- * orders itself: tests/Fixtures/records-parity.json, written by scripts/records-parity.mjs.
+ * orders itself: shared/seed/records-parity.json, written by shared/seed/records-parity.mjs.
  */
 class RecordsQueryParityTest extends TestCase
 {
@@ -31,7 +31,7 @@ class RecordsQueryParityTest extends TestCase
 
     public static function cases(): array
     {
-        $fixture = json_decode((string) file_get_contents(__DIR__.'/../Fixtures/records-parity.json'), true, flags: JSON_THROW_ON_ERROR);
+        $fixture = json_decode((string) file_get_contents(__DIR__.'/../../shared/seed/records-parity.json'), true, flags: JSON_THROW_ON_ERROR);
 
         return collect($fixture['cases'])->mapWithKeys(fn (array $case) => [$case['name'] => [$case]])->all();
     }

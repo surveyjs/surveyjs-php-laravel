@@ -66,7 +66,7 @@ test('each edit, added row and removed row is one request, and Data shows the ch
 test('a failed write keeps the edit on screen and says what failed', async ({ page }) => {
     await page.goto('/examples/records-edit');
     await expectIds(page, range(1, 10));
-    await page.getByLabel('Fail the next write').check();
+    await page.locator('#fail-next-write').check();
 
     const failed = page.waitForResponse(r => r.url().endsWith('/api/orders/3'));
     await edit(page, 3, 'Quantity', '77');
@@ -74,8 +74,8 @@ test('a failed write keeps the edit on screen and says what failed', async ({ pa
     await expect(page.locator('[data-show="records-status"]')).toHaveText(
         "Couldn't save your change: The demo failed this write on purpose. Your change stays on screen, but the server doesn't have it.");
     await expect(cell(page, 3, 'Quantity')).toHaveValue('77');
-    await expect(page.getByLabel('Fail the next write')).not.toBeChecked();   // only the next write
-    await expect(page.getByRole('button', { name: 'Retry loading', exact: true })).toBeHidden();
+    await expect(page.locator('#fail-next-write')).not.toBeChecked();   // only the next write
+    await expect(page.locator('#retry-load')).toBeHidden();
 
     const stored = await (await page.request.get('/api/orders')).json();
     expect(stored[2]).toEqual(orders[2]);
@@ -94,7 +94,7 @@ test('Start over restores the seeded orders and reads them again', async ({ page
     await patched;
 
     const read = page.waitForResponse(r => new URL(r.url()).pathname === '/api/orders' && r.request().method() === 'GET');
-    await page.getByRole('button', { name: 'Start over', exact: true }).click();
+    await page.locator('#start-over').click();
     await read;
     await expect(cell(page, 1, 'Customer')).toHaveValue(orders[0].customer);
     expect(await (await page.request.get('/api/orders')).json()).toEqual(orders);

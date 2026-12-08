@@ -74,7 +74,7 @@ test('a failed query says what failed, and Retry reads again', async ({ page }) 
     await page.goto('/examples/records-query');
     await expect(page.locator('[data-show="records-status"]')).toHaveText("Couldn't load the orders: The filter is not valid");
     fail = false;
-    await query(page, () => page.getByRole('button', { name: 'Retry loading', exact: true }).click());
+    await query(page, () => page.locator('#retry-load').click());
     await expectIds(page, orders.slice(0, 10).map(order => order.id));
     await expect(page.locator('[data-show="records-status"]')).toBeHidden();
 });

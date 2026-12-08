@@ -1,7 +1,7 @@
 // Writes shared/seed/orders.json: the 240 orders the "Work with Records" examples read and write.
 // Deterministic (a fixed seed for a small PRNG), so running it again writes the same file:
 //
-//   node scripts/orders-seed.mjs
+//   node shared/seed/orders-seed.mjs
 //
 // The rows are built to exercise the filter and the sort: null countries and statuses, non-ASCII
 // and apostrophe customer names, products with "%" and "_" next to look-alikes ("USB_C" / "USB-C",
@@ -9,7 +9,7 @@
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const target = fileURLToPath(new URL("../shared/seed/orders.json", import.meta.url));
+const target = fileURLToPath(new URL("./orders.json", import.meta.url));
 
 // mulberry32: a small, fixed PRNG; Math.random() would change the file on every run
 let state = 20261202;

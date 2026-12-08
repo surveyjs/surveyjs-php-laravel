@@ -2,7 +2,6 @@
 // shared/client/host.js or shared/ui/page-tabs.js. Chromium only.
 //
 //   shared/browser-tests/   the specs every platform runs (HTTP, the page DOM and the shared seed only)
-//   tests/browser/          specs only this app can run (Work with Records, for now)
 //
 //   npm run test:browser                              migrates and seeds database/browser-tests.sqlite, then
 //                                                     composer start on APP_PORT (default 8000)
@@ -18,7 +17,7 @@ const database = resolve('database/browser-tests.sqlite');
 
 export default defineConfig({
     testDir: '.',
-    testMatch: ['shared/browser-tests/**/*.spec.js', 'tests/browser/**/*.spec.js'],
+    testMatch: ['shared/browser-tests/**/*.spec.js'],
     workers: 1,   // PHP's built-in server answers one request at a time on Windows
     retries: process.env.CI ? 1 : 0,
     reporter: process.env.CI ? [['list'], ['github']] : 'list',
